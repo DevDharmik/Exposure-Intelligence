@@ -1,49 +1,53 @@
-# Exposure-Intelligence
+# Exposure Intelligence
 
-**A Machine Learning Framework for Sponsorship Exposure and ROI Valuation**
+A multimodal, explainable framework for Formula 1 sponsorship valuation and sponsor-level attribution (2000–2026), extending **PitWall Intelligence** (`https://github.com/DevDharmik/Pitwall-intelligence`).
 
-> Status: Thesis proposal approved — Phase 1 (Topic Selection) in progress · M.Sc. Data Science, University of Europe for Applied Sciences (UEAS), Potsdam · Winter 2026/27 thesis cycle
+## Overview
 
-This repository is the working codebase for my final M.Sc. thesis, extending the Brand Value Index (BVI) methodology from my capstone project, [PitWall Intelligence](https://github.com/DevDharmik/Pitwall-intelligence), with a third dimension: **Exposure**.
+This repository implements the research pipeline for the M.Sc. Data Science thesis:
+**"Exposure Intelligence: A Multimodal, Explainable Framework for Sponsorship ROI Valuation in Motorsport"** (University of Europe for Applied Sciences, Potsdam).
 
-## Background
+- **Foundation (`PitWall Intelligence`):** Modeled constructor sporting performance with gradient boosting ($R^2 = 0.976$, podium classifier AUC-ROC $= 0.928$) and team-level SHAP explainability, while treating sponsorship value through sporting results and without individual sponsor attribution.
+- **Thesis Extension:** Adds a layered data design across the **2000–2026** seasons (treating 2026 as partial), a curated team-sponsor-season panel with `A`/`B`/`C` confidence flags, digital-attention proxies, sampled multimodal exposure indicators where lawfully usable, chronological rolling-origin evaluation, a media-equivalency-style heuristic benchmark (`H`), and sponsor-level SHAP + zero-exposure removal attribution.
 
-PitWall Intelligence built a two-dimensional BVI (Performance 60% + Consistency 40%) to quantify Formula 1 constructor sponsorship value using Gradient Boosting Regression and SHAP explainability (GBR test R² = 0.976, podium-classifier AUC-ROC = 0.928). Live dashboard: https://nnx9pdbkj7agwwsbn2m7bb.streamlit.app/
+## Research Questions
 
-That project deliberately excluded exposure data. This thesis adds it — and generalizes the methodology beyond motorsport so it applies to sponsorship valuation more broadly (e.g. automotive and brand marketing contexts).
+- **RQ1 (Exposure Measurement):** Can sponsor visibility and exposure—across livery visibility, broadcast/media presence, and social engagement—be quantified from available multimodal and media data, and does it predict sponsorship value beyond sporting performance?
+- **RQ2 (Sponsor-Level Attribution):** Can SHAP be extended from team-level attribution to marginal sponsor-level attribution within a team's exposure profile, and how stable is that attribution across refits and time windows?
+- **RQ3 (Benchmark Comparison):** How do the predictive accuracy, ranking quality, and interpretability of the proposed models (`M0`, `M1`, `M2`) compare against a traditional exposure-arithmetic benchmark (`H`)?
 
-## Research questions
+## Planned Architecture & Data Layers
 
-1. How can sponsorship exposure be quantified in a standardised, data-driven way from available performance, broadcast, and digital engagement data?
-2. Which machine learning approaches most effectively model the relationship between quantified exposure and sponsorship ROI, and how can SHAP-based explainability support that modelling?
-3. How well does an Exposure-augmented Brand Value Index generalise beyond motorsport to other sponsorship-driven marketing contexts?
+1. **Performance Backbone (2000–2026):** Jolpica-F1 API (Ergast-compatible), cross-checked against Kaggle F1 data, with constructor lineage resolution (`lineage_id` + seasonal `entrant_name`) and era indicators.
+2. **Sponsor Panel (2000–2026):** Curated team-sponsor-season records with `brand_id`, `parent_id`, category taxonomy, tier, placement, `A`/`B`/`C` confidence flags, and a `decision_log.csv`.
+3. **Digital-Attention Proxies:** Google Trends (from 2004) and Wikimedia pageviews (from 2015, subject to audit) for teams, drivers, and sponsors.
+4. **Race Timing & Telemetry Context:** FastF1 (from 2018) and OpenF1 (recent seasons) for session/competitiveness context.
+5. **Multimodal Exposure Sample:** Lawfully usable imagery/media on a documented sample of races and seasons, evaluated on matched windows.
 
-## Planned data sources
+## Repository Structure
 
-- Formula 1 Grand Prix dataset (Kaggle) — historical race, constructor and performance data
-- OpenF1 API — live and historical telemetry/session data
-
-## Planned methodology
-
-Extends the PitWall Intelligence stack (Python, Pandas/NumPy, Scikit-learn, SHAP, Streamlit) with a third, Exposure dimension added to the existing BVI. Baseline models (Linear Regression, Decision Tree) will be compared against advanced models (Gradient Boosting Regression, Logistic Regression with Platt scaling), evaluated via 5-fold cross-validated RMSE/R² and held-out AUC-ROC.
-
-## Supervision
-
-- **Main supervisor:** Prof. Dr. Talha Ali Khan (Program Leader, VP of Research) — proposal reviewed and approved
-- **Thesis coordinator:** Prof. Raja Hashim Ali (Digital Business and Data Science)
-
-## Status
-
-Proposal drafted and approved. Repository scaffolded; implementation to follow the thesis roadmap (topic finalization → proposal/dataset → experimentation → journal paper → thesis write-up).
-
-## Related work
-
-- [PitWall Intelligence](https://github.com/DevDharmik/Pitwall-intelligence) — the completed M.Sc. capstone this thesis extends
-
-## Author
-
-Dharmik Champaneri — M.Sc. Data Science, University of Europe for Applied Sciences (Berlin / Potsdam)
-
-## License
-
-MIT
+```text
+Exposure-Intelligence/
+├── .gitignore
+├── pyproject.toml
+├── LICENSE
+├── README.md
+├── data/
+│   ├── raw/                   # Immutable raw snapshots, retrieval dates & checksums
+│   ├── processed/             # Cleaned panels, lineage/brand maps, decision logs & splits
+│   └── sample_multimodal/     # Documented, lawfully usable sample assets
+├── src/
+│   ├── __init__.py
+│   ├── audit.py               # Data audit & Week 2 decision-gate checks
+│   ├── entities.py            # Constructor lineages & sponsor brand/parent normalization
+│   ├── features.py            # Feature assembly for M0, M1, and M2
+│   ├── models.py              # Rolling-origin trainers & heuristic benchmark H
+│   └── attribution.py         # Sponsor-grouped SHAP & zero-exposure removal
+├── scripts/
+│   └── run_pipeline.py        # Pipeline runner & smoke check
+├── notebooks/
+│   └── 01_data_audit_and_gate.ipynb
+└── reports/
+    ├── decision_log.csv
+    ├── literature_search_log.csv
+    └── figures/
