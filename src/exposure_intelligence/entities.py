@@ -21,9 +21,7 @@ ALLOWED_CATEGORIES = {
     "other",
 }
 
-# Appendix D.4 constructor lineages (keys normalized to lowercase strings)
 DEFAULT_LINEAGE_MAP: dict[str, str] = {
-    # Jordan lineage
     "jordan": "jordan_lineage",
     "midland": "jordan_lineage",
     "spyker": "jordan_lineage",
@@ -31,25 +29,21 @@ DEFAULT_LINEAGE_MAP: dict[str, str] = {
     "force india": "jordan_lineage",
     "racing point": "jordan_lineage",
     "aston martin": "jordan_lineage",
-    # Minardi lineage
     "minardi": "minardi_lineage",
     "toro rosso": "minardi_lineage",
     "alphatauri": "minardi_lineage",
     "rb": "minardi_lineage",
     "rb f1 team": "minardi_lineage",
     "racing bulls": "minardi_lineage",
-    # Stewart lineage
     "stewart": "stewart_lineage",
     "jaguar": "stewart_lineage",
     "red bull": "stewart_lineage",
     "red bull racing": "stewart_lineage",
-    # BAR lineage
     "bar": "bar_lineage",
     "honda": "bar_lineage",
     "brawn": "bar_lineage",
     "brawn gp": "bar_lineage",
     "mercedes": "bar_lineage",
-    # Benetton lineage
     "benetton": "benetton_lineage",
     "renault": "benetton_lineage",
     "lotus renault gp": "benetton_lineage",
@@ -57,7 +51,6 @@ DEFAULT_LINEAGE_MAP: dict[str, str] = {
     "lotus f1": "benetton_lineage",
     "alpine": "benetton_lineage",
     "alpine f1 team": "benetton_lineage",
-    # Sauber lineage
     "sauber": "sauber_lineage",
     "bmw sauber": "sauber_lineage",
     "alfa romeo": "sauber_lineage",
@@ -66,7 +59,6 @@ DEFAULT_LINEAGE_MAP: dict[str, str] = {
     "kick sauber": "sauber_lineage",
     "sauber f1 team": "sauber_lineage",
     "audi": "sauber_lineage",
-    # Other major/long-running constructors
     "ferrari": "ferrari_lineage",
     "scuderia ferrari": "ferrari_lineage",
     "mclaren": "mclaren_lineage",
@@ -102,7 +94,6 @@ class DecisionLogEntry:
 
 
 def append_decision_log(entry: DecisionLogEntry, log_path: Path) -> None:
-    """Append a single entity-resolution or coding decision to reports/decision_log.csv."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
     row_df = pd.DataFrame([entry.__dict__])
     if log_path.exists() and log_path.stat().st_size > 0:
@@ -121,10 +112,6 @@ def resolve_constructor_lineages(
     engine_col: str = "engine_supplier",
     title_sponsor_col: str = "title_sponsor_name",
 ) -> pd.DataFrame:
-    """
-    Map constructor names to canonical lineage_id while preserving seasonal entrant_name
-    and flagging ownership, title-name, or engine-supplier changes across seasons.
-    """
     mapping = {
         k.lower().strip(): v
         for k, v in (lineage_map if lineage_map is not None else DEFAULT_LINEAGE_MAP).items()
@@ -170,10 +157,6 @@ def normalize_sponsor_panel(
     parent_map: dict[str, str] | None = None,
     allowed_confidences: Iterable[str] = ("A", "B"),
 ) -> pd.DataFrame:
-    """
-    Standardize sponsor brand/parent IDs, validate tier/category/confidence codes,
-    and filter records to the requested confidence levels.
-    """
     b_map = {
         k.lower().strip(): v
         for k, v in (brand_map if brand_map is not None else DEFAULT_BRAND_MAP).items()
